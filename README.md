@@ -326,6 +326,10 @@ The sender is the one configured in the Email plugin (`plugins.email.from`).
 The time of the last mail is stored in `user/data/meta-feed/notify-state.json`, per error type. It is only
 updated after the mailer accepted the message, so a failed send is retried on the next run.
 
+If a refresh succeeds but the new expiry date is not later than the old one, it counts as failed
+and triggers the error mail. Meta sometimes returns the same token with its remaining lifetime;
+in that case the token has to be replaced manually.
+
 ### Activity overview
 
 The plugin settings show an **Activity** section listing the last 100 fetch and token refresh runs with

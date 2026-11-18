@@ -57,6 +57,14 @@ class TokenManager
                     ? $this->refreshInstagramLoginToken($account['access_token'])
                     : $this->refreshFacebookUserToken($account);
 
+                // Meta may answer with the same token and its remaining lifetime.
+                if ($result['expires'] <= $account['token_expires']) {
+                    throw new \RuntimeException(sprintf(
+                        'Token was not extended, still valid until %s. Generate a new token.',
+                        $account['token_expires']
+                    ));
+                }
+
                 $account['access_token']  = $result['token'];
                 $account['token_expires'] = $result['expires'];
                 $updated = true;
