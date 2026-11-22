@@ -12,7 +12,7 @@ Meta's CDN URLs expire.
 - Facebook Pages and Instagram Business accounts through a single Graph API client
 - Posts stored as Flex Objects — enable or disable individual posts in the admin
 - Media downloaded locally, no expiring CDN URLs
-- Automatic access token refresh before expiry
+- Warning mail when a token cannot be renewed
 - One access token can serve both a Facebook Page and its linked Instagram account
 - Scheduled fetching through Grav's built-in scheduler, plus a manual fetch button in the admin
 - A plain, unstyled template you can drop in or copy and adapt
@@ -75,10 +75,12 @@ accounts:
 
 ### Token types
 
-- **`page`** — A Page Access Token derived from a long-lived user token. Does not expire, and works
-  for both a Facebook Page and its linked Instagram Business account. Recommended.
-- **`fb_user`** — A long-lived Facebook user token, valid for 60 days. Refreshed automatically
-  through `fb_exchange_token`; requires `app_id` and `app_secret`.
+- **`page`** — A token that does not expire: a system user token (see Step 4) or a Page Access
+  Token. Works for both a Facebook Page and its linked Instagram Business account. Recommended.
+- **`fb_user`** — A long-lived Facebook user token, valid for 60 days. It **cannot be renewed
+  automatically**: Meta answers the refresh with the same token and its remaining lifetime. The
+  plugin treats that as a failure and sends the error mail, so the token has to be replaced by
+  hand before it expires.
 - **`ig_login`** — An Instagram Login token, valid for 60 days. Refreshed through
   `graph.instagram.com`. Only relevant when not using Facebook Login.
 
@@ -104,8 +106,8 @@ accounts:
 
 ## Getting your credentials
 
-This is the fiddliest part of the setup, so it is worth following step by step. The whole process
-happens once per site; afterwards the plugin refreshes tokens on its own.
+This is the fiddliest part of the setup, so it is worth following step by step. With a system user
+token (Step 4) it happens once per site and the token never expires.
 
 ### Step 0 — Prerequisites
 
@@ -147,7 +149,44 @@ come first.
 
 You do not need the messaging permissions, and you do not need to configure webhooks.
 
-### Step 3 — Generate a user token
+### Step 3 — Find your IDs
+
+You need the numeric ID of the Facebook Page and of the Instagram account. They go into `page_id`.
+
+In the Business Portfolio: *Business settings → Accounts → Pages* and *→ Instagram accounts*.
+Select the entry; its ID is shown under the name.
+
+### Step 4 — Create a permanent token (system user, recommended)
+
+A system user belongs to the Business Portfolio, not to a person, so its token does not expire and
+is not invalidated by password changes. App Review was not needed for this in our setup: the app
+was in development mode and the assets belong to the same business.
+
+Menu names in Meta's UI change now and then.
+
+1. The app, the Facebook Page and the Instagram account must be reachable from one Business
+   Portfolio. If the app lives in another portfolio, share the assets with it first:
+   *Business settings → Users → Partners → Add*, enter the Business Portfolio ID of the app's
+   owner and share the Page and the Instagram account with the **Content** permission.
+   Changing permissions of an Instagram account requires logging in once with that Instagram
+   account when Meta asks for it.
+2. In the portfolio that owns the app: *Business settings → Users → System users → Add*.
+   Role *Admin*.
+3. Select the system user → *Assign assets*: the Instagram account and the Facebook Page, each with
+   the **Content** permission.
+4. *Business settings → Accounts → Apps* → select the app → add the system user with
+   **Manage app**. Without this the next step fails with "No permissions available".
+5. Select the system user → **Generate token**. Choose the app, set expiry to **Never** and tick
+   `instagram_basic`, `pages_read_engagement` and `pages_show_list`.
+6. Configure the account with `token_type: page`, the token as `access_token` and no
+   `token_expires`.
+
+### Step 5 — Alternative: 60-day user token
+
+Only if a system user is not possible. Generate a short-lived user token in the Graph API
+Explorer (below), then exchange it for a 60-day one.
+
+**Generate the user token**
 
 1. Open the [Graph API Explorer](https://developers.facebook.com/tools/explorer).
 2. Under **Meta App** select your app, and set *User or Page* to **User token**.
@@ -163,31 +202,13 @@ The dialog lists the numeric ID underneath each Page and Instagram account. **Wr
 these are the `page_id` values for your configuration, and they are easier to grab here than
 anywhere else.
 
-### Step 4 — Find your IDs
+If you did not note the IDs in the login dialog, `GET /me/accounts?fields=name,id,instagram_business_account`
+returns them. An empty `{"data": []}` is normal for tokens scoped through a Business Portfolio;
+use the IDs from the login dialog instead.
 
-If you did not note the IDs in the login dialog, query them:
+**Exchange it**
 
-```
-GET /me/accounts?fields=name,id,access_token,instagram_business_account
-```
-
-This returns the Page ID, the linked Instagram Business Account ID, and a **Page Access Token**,
-which is the best token to use because it does not expire.
-
-If the response is an empty `{"data": []}` even though you can see the Page in your account, the
-token is scoped through a Business Portfolio and does not enumerate Pages this way. That is normal
-for Business apps. Use the IDs from the login dialog and continue with Step 5.
-
-### Step 5 — Get a long-lived token
-
-The token from the Explorer is short-lived and expires after 1–2 hours, so it cannot be used
-directly.
-
-**If you have a Page Access Token** from Step 4, use it as-is with `token_type: page`. It does not
-expire, and it works for both the Facebook Page and its linked Instagram account.
-
-**Otherwise**, exchange the short-lived user token for a 60-day one. You need your App ID and App
-Secret from *App settings → Basic*:
+You need your App ID and App Secret from *App settings → Basic*:
 
 ```
 GET /oauth/access_token
@@ -197,8 +218,9 @@ GET /oauth/access_token
     &fb_exchange_token={short-lived-token}
 ```
 
-Configure the result with `token_type: fb_user`, along with `app_id`, `app_secret` and a
-`token_expires` date 60 days out. From then on the plugin refreshes it automatically.
+Configure the result with `token_type: fb_user` and a `token_expires` date 60 days out. This token
+is not renewed automatically. About 15 days before expiry the plugin sends the error mail; then
+generate a new user token, exchange it and replace the token.
 
 ### Step 6 — Verify
 
@@ -225,6 +247,9 @@ required**. Review only becomes necessary if you want other people to log in thr
 | `Invalid OAuth 2.0 Access Token` | The token expired. Short-lived Explorer tokens last 1–2 hours. |
 | A permission is missing from the dropdown | It is not enabled in the app's use cases — see Step 2. Also clear the dropdown's search field. |
 | Only `instagram_business_*` permissions offered | You are in *API setup with Instagram login*. Switch to *API setup with Facebook login*. |
+| "No permissions available" when generating a system user token | The system user has no role in the app. Add it under *Accounts → Apps* with *Manage app*. |
+| Instagram permissions are greyed out and Meta asks you to log in | Log in once with the Instagram account itself, then reload. |
+| `Token was not extended, still valid until …` | Meta did not renew the `fb_user` token. Replace it, or switch to a system user token. |
 
 ## Usage
 
@@ -305,8 +330,8 @@ The plugin registers two jobs with Grav's scheduler:
 | `meta-feed-refresh-tokens` | Mondays at 05:00 | Refresh tokens within 15 days of expiry |
 
 Hourly fetching is well within Meta's rate limits: it is one API call per account per hour, and
-media is only downloaded for posts that are actually new. A weekly token check is enough because
-tokens are renewed 15 days before they expire, leaving a comfortable margin.
+media is only downloaded for posts that are actually new. A weekly token check is enough: it only
+matters for `fb_user` and `ig_login` tokens, 15 days before they expire. `page` tokens are skipped.
 
 Both schedules are configurable through the `fetch_at` and `refresh_at` options in the plugin
 settings. Make sure Grav's scheduler cron entry is installed — see **Tools → Scheduler** in the
