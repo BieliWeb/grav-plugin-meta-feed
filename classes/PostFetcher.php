@@ -219,6 +219,14 @@ class PostFetcher
             );
         }
 
+        $tokenType = $account['token_type'] ?? 'page';
+        if (!in_array($tokenType, ['page', 'fb_user'], true)) {
+            throw new \RuntimeException(
+                'Account "' . $account['page_id'] . '" has an unsupported "token_type" value '
+                . '(got "' . $tokenType . '", expected "page" or "fb_user").'
+            );
+        }
+
         if (empty($account['access_token']) && empty($account['use_shared_token'])) {
             throw new \RuntimeException('Account "' . $account['page_id'] . '" is missing "access_token".');
         }

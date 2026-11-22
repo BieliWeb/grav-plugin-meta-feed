@@ -116,9 +116,8 @@ form:
           label: Token Type
           default: page
           options:
-            page: 'Page Token (permanent, recommended)'
-            fb_user: 'Facebook User Token (60 days, auto-refresh)'
-            ig_login: 'Instagram Login Token (60 days, auto-refresh)'
+            page: 'Permanent Token (system user or page, recommended)'
+            fb_user: 'Facebook User Token (60 days, manual renewal)'
 
         .access_token:
           type: text

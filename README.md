@@ -65,7 +65,7 @@ accounts:
 | `name` | Display name, shown in the admin and in log messages |
 | `platform` | `facebook` or `instagram` |
 | `page_id` | Facebook Page ID or Instagram Business Account ID — identifies the account |
-| `token_type` | `page`, `fb_user` or `ig_login` |
+| `token_type` | `page` or `fb_user` |
 | `access_token` | The access token |
 | `token_expires` | Expiry date `YYYY-MM-DD`, not needed for `page` tokens |
 | `app_id` | Meta App ID, required to refresh `fb_user` tokens |
@@ -81,8 +81,9 @@ accounts:
   automatically**: Meta answers the refresh with the same token and its remaining lifetime. The
   plugin treats that as a failure and sends the error mail, so the token has to be replaced by
   hand before it expires.
-- **`ig_login`** — An Instagram Login token, valid for 60 days. Refreshed through
-  `graph.instagram.com`. Only relevant when not using Facebook Login.
+
+Instagram Login tokens (*API setup with Instagram login*) are not supported. Meta marks that setup
+as legacy, and the plugin reads Instagram through the Facebook Login flow only.
 
 ### Sharing one token between accounts
 
@@ -331,7 +332,7 @@ The plugin registers two jobs with Grav's scheduler:
 
 Hourly fetching is well within Meta's rate limits: it is one API call per account per hour, and
 media is only downloaded for posts that are actually new. A weekly token check is enough: it only
-matters for `fb_user` and `ig_login` tokens, 15 days before they expire. `page` tokens are skipped.
+matters for `fb_user` tokens, 15 days before they expire. `page` tokens are skipped.
 
 Both schedules are configurable through the `fetch_at` and `refresh_at` options in the plugin
 settings. Make sure Grav's scheduler cron entry is installed — see **Tools → Scheduler** in the

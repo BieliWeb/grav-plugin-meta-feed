@@ -11,9 +11,8 @@ use Grav\Plugin\MetaFeed\Traits\HttpClientTrait;
  * Handles access token lifecycle.
  *
  * Supported token types:
- *   page     - Page Access Token derived from a long-lived user token. Does not expire.
- *   fb_user  - Long-lived Facebook user token (60 days). Refreshed via fb_exchange_token.
- *   ig_login - Instagram Login token (60 days). Refreshed via graph.instagram.com.
+ *   page    - System user or Page Access Token. Does not expire.
+ *   fb_user - Long-lived Facebook user token (60 days). Refresh is attempted via fb_exchange_token.
  */
 class TokenManager
 {
@@ -39,8 +38,7 @@ class TokenManager
         foreach ($accounts as &$account) {
             $type = $account['token_type'] ?? 'page';
 
-            // Page tokens never expire.
-            if ($type === 'page') {
+            if ($type !== 'fb_user') {
                 continue;
             }
 
@@ -53,9 +51,7 @@ class TokenManager
                     continue;
                 }
 
-                $result = $type === 'ig_login'
-                    ? $this->refreshInstagramLoginToken($account['access_token'])
-                    : $this->refreshFacebookUserToken($account);
+                $result = $this->refreshFacebookUserToken($account);
 
                 // Meta may answer with the same token and its remaining lifetime.
                 if ($result['expires'] <= $account['token_expires']) {
@@ -107,23 +103,6 @@ class TokenManager
         $daysLeft = (int)(new \DateTime())->diff($expires)->format('%r%a');
 
         return $daysLeft <= self::REFRESH_THRESHOLD_DAYS;
-    }
-
-    /**
-     * Instagram Login tokens (graph.instagram.com), not used with the Facebook Login flow.
-     */
-    private function refreshInstagramLoginToken(string $token): array
-    {
-        $url = 'https://graph.instagram.com/refresh_access_token'
-            . '?grant_type=ig_refresh_token'
-            . '&access_token=' . urlencode($token);
-
-        $response = $this->httpGet($url);
-
-        return [
-            'token'   => $response['access_token'],
-            'expires' => $this->expiryFromResponse($response),
-        ];
     }
 
     /**
