@@ -1,3 +1,12 @@
+# v1.0.0
+##  11/22/2026
+
+1. [](#new)
+    * Setup guide for a permanent system user token
+1. [](#improved)
+    * A token refresh that does not extend the expiry date counts as failed and sends the error mail
+    * README: `fb_user` tokens are not renewed automatically
+
 # v0.2.0
 ##  11/18/2026
 
