@@ -42,7 +42,7 @@ class ErrorNotifier
         }
 
         if (!isset($this->grav['Email'])) {
-            $this->grav['log']->warning('MetaFeed: Cannot send error mail, email plugin is not available.');
+            $this->fail('Cannot send error mail, email plugin is not available.');
 
             return;
         }
@@ -67,17 +67,23 @@ class ErrorNotifier
                 ->setTo($to);
 
             if ($email->send($message) < 1) {
-                $this->grav['log']->warning('MetaFeed: Error mail was not accepted by the mailer.');
+                $this->fail('Error mail was not accepted by the mailer, see logs/email.log.');
 
                 return;
             }
         } catch (\Throwable $e) {
-            $this->grav['log']->warning('MetaFeed: Could not send error mail: ' . $e->getMessage());
+            $this->fail('Could not send error mail: ' . $e->getMessage());
 
             return;
         }
 
         $this->markSent($statePath, $context);
+    }
+
+    private function fail(string $message): void
+    {
+        $this->grav['log']->error('MetaFeed: ' . $message);
+        (new ActivityLog($this->grav))->record('notification', false, $message);
     }
 
     private function readState(string $statePath): array

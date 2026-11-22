@@ -4,7 +4,7 @@
  */
 const TAG = window.__GRAV_FIELD_TAG;
 
-const LABELS = { fetch: 'Fetch posts', token_refresh: 'Token refresh' };
+const LABELS = { fetch: 'Fetch posts', token_refresh: 'Token refresh', notification: 'Error mail' };
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
