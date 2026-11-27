@@ -1,3 +1,9 @@
+# v1.0.1
+##  11/27/2026
+
+1. [](#bugfix)
+    * Network errors when calling the Meta API are retried once before a failure is reported
+
 # v1.0.0
 ##  11/22/2026
 
