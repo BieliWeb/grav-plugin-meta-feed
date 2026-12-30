@@ -1,3 +1,18 @@
+# v2.0.0
+##  12/30/2026
+
+1. [](#breaking)
+    * The Flex type is now `meta-feed-posts` instead of `post`, together with the `admin.meta-feed-posts` permission and the `templates/flex/meta-feed-posts` folder. Stored posts are kept, see "Upgrading from 1.x" in the README
+    * Flex templates receive `collection` and `object` instead of `posts` and `post`
+1. [](#bugfix)
+    * A token refresh without an access token in the answer keeps the stored token instead of saving an empty one
+    * Meta API calls fail on any HTTP status other than 200 or a non-JSON answer
+    * Media downloads are only saved for HTTP 200 with an image or video content type
+    * The edit view in Admin2 shows the provider and post ID as title instead of the raw template
+1. [](#improved)
+    * Access token and app secret are password fields in the admin
+    * The admin list shows the newest posts first
+
 # v1.1.0
 ##  12/30/2026
 

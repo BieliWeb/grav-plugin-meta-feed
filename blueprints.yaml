@@ -1,7 +1,7 @@
 name: Meta Feed
 slug: meta-feed
 type: plugin
-version: 1.1.0
+version: 2.0.0
 description: Fetch and display Instagram and Facebook feeds using the Meta Graph API
 icon: share-alt
 author:
