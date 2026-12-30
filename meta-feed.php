@@ -54,6 +54,9 @@ class MetaFeedPlugin extends Plugin
         $this->grav['twig']->twig()->addFunction(
             new TwigFunction('meta_feed_posts', [$this, 'getPostsForTwig'])
         );
+        $this->grav['twig']->twig()->addFunction(
+            new TwigFunction('meta_feed_profile', [$this, 'getProfileForTwig'])
+        );
     }
 
     public function onSchedulerInitialized($event): void
@@ -207,6 +210,11 @@ class MetaFeedPlugin extends Plugin
         ));
 
         return $limit > 0 ? array_slice($posts, 0, $limit) : $posts;
+    }
+
+    public function getProfileForTwig(string $provider = '', string $pageId = ''): ?array
+    {
+        return (new \Grav\Plugin\MetaFeed\ProfileStore($this->grav))->find($provider, $pageId);
     }
 
     private function registerAutoloader(): void

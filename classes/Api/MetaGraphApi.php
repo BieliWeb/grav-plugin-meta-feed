@@ -35,4 +35,26 @@ class MetaGraphApi
         $response = $this->httpGet($url);
         return $response['data'] ?? [];
     }
+
+    /**
+     * @return array{name: string, username: string, picture_url: string, link: string}
+     */
+    public function fetchProfile(string $platform, string $id, string $accessToken): array
+    {
+        $fields = $platform === 'facebook'
+            ? 'name,link,picture.type(large)'
+            : 'name,username,profile_picture_url';
+        $url = "https://graph.facebook.com/v{$this->apiVersion}/{$id}"
+            . "?fields={$fields}&access_token=" . urlencode($accessToken);
+
+        $data     = $this->httpGet($url);
+        $username = (string)($data['username'] ?? '');
+
+        return [
+            'name'        => (string)($data['name'] ?? $username),
+            'username'    => $username,
+            'picture_url' => (string)($data['profile_picture_url'] ?? $data['picture']['data']['url'] ?? ''),
+            'link'        => (string)($data['link'] ?? ($username !== '' ? "https://www.instagram.com/{$username}/" : '')),
+        ];
+    }
 }

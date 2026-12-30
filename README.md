@@ -318,6 +318,20 @@ your-theme/templates/flex/post/collection/default.html.twig
 
 ### Disabling individual posts
 
+### Profile
+
+```twig
+{% set profile = meta_feed_profile('instagram') %}
+{% if profile and profile.picture %}
+    <img src="{{ profile.picture.cropZoom(60, 60).url }}" alt="{{ profile.username }}">
+{% endif %}
+```
+
+`meta_feed_profile(provider, page_id)` returns the first matching account, or `null` before the
+first fetch. Both arguments are optional. Properties: `name`, `username` (Instagram only), `link`
+and `picture` (a Grav medium). The profile is updated on every fetch; the picture is downloaded
+again at most once a day and stored under `user/data/meta-feed/profiles`.
+
 Posts appear in the admin under **Social Posts**. Switching a post to inactive removes it from
 `meta_feed_posts()` without deleting it, and it will not be re-imported on the next fetch.
 

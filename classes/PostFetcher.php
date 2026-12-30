@@ -57,6 +57,8 @@ class PostFetcher
                         $added++;
                     }
                 }
+
+                $this->updateProfile($account, $token);
             } catch (\Exception $e) {
                 $errors[] = $this->label($account) . ': ' . $e->getMessage();
                 $this->grav['log']->error('MetaFeed: Fetch failed for ' . $this->label($account) . ': ' . $e->getMessage());
@@ -99,6 +101,20 @@ class PostFetcher
             Cache::clearCache('standard');
         } catch (\Throwable $e) {
             $this->grav['log']->warning('MetaFeed: Could not invalidate page cache: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Profile errors are logged but never fail the fetch, posts matter more.
+     */
+    private function updateProfile(array $account, string $token): void
+    {
+        try {
+            $store   = new ProfileStore($this->grav);
+            $profile = $this->api->fetchProfile($account['platform'], (string)$account['page_id'], $token);
+            $store->save($account['platform'], (string)$account['page_id'], $profile);
+        } catch (\Throwable $e) {
+            $this->grav['log']->warning('MetaFeed: Profile update failed for ' . $this->label($account) . ': ' . $e->getMessage());
         }
     }
 
