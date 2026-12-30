@@ -11,6 +11,7 @@ homepage: https://github.com/BieliWeb/grav-plugin-meta-feed
 bugs: https://github.com/BieliWeb/grav-plugin-meta-feed/issues
 docs: https://github.com/BieliWeb/grav-plugin-meta-feed/blob/main/README.md
 license: MIT
+keywords: instagram, facebook, meta, social, feed, graph api
 
 compatibility:
   grav: ['2.0']
