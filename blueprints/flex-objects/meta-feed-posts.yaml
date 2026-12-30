@@ -38,7 +38,7 @@ config:
                     width: 20
         edit:
             title:
-                template: '{{ object.provider|upper ~ " – " ~ object.post_id }}'
+                template: '{{ object.provider }} – {{ object.post_id }}'
         preview:
             enabled: false
         export:
