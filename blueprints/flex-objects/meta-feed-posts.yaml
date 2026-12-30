@@ -20,6 +20,10 @@ config:
                 label: Social Posts
         list:
             title: post_id
+            options:
+                order:
+                    by: published_at
+                    dir: desc
             fields:
                 active:
                     field:
