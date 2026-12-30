@@ -121,7 +121,7 @@ form:
             fb_user: 'Facebook User Token (60 days, manual renewal)'
 
         .access_token:
-          type: text
+          type: password
           label: Access Token
 
         .token_expires:
@@ -136,7 +136,7 @@ form:
           help: 'Required to refresh a Facebook User Token'
 
         .app_secret:
-          type: text
+          type: password
           label: App Secret
           help: 'Required to refresh a Facebook User Token'
 
