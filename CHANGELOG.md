@@ -1,3 +1,9 @@
+# v1.1.0
+##  12/30/2026
+
+1. [](#new)
+    * Account name and profile picture are fetched with the posts, available via `meta_feed_profile()`
+
 # v1.0.1
 ##  11/27/2026
 
