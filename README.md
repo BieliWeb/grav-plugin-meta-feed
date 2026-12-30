@@ -308,12 +308,13 @@ Flex media is also reachable directly as `post.media[post.image_file].url`.
 
 ### Flex Object templates
 
-The admin list and the Flex rendering layouts live in `templates/flex/post/`. Override them in your
+Posts are stored in the Flex directory `meta-feed-posts`. The rendering layouts live in
+`templates/flex/meta-feed-posts/` and receive `collection` and `object`. Override them in your
 theme if needed:
 
 ```
-your-theme/templates/flex/post/object/default.html.twig
-your-theme/templates/flex/post/collection/default.html.twig
+your-theme/templates/flex/meta-feed-posts/object/default.html.twig
+your-theme/templates/flex/meta-feed-posts/collection/default.html.twig
 ```
 
 ### Disabling individual posts
@@ -334,6 +335,18 @@ again at most once a day and stored under `user/data/meta-feed/profiles`.
 
 Posts appear in the admin under **Social Posts**. Switching a post to inactive removes it from
 `meta_feed_posts()` without deleting it, and it will not be re-imported on the next fetch.
+
+## Upgrading from 1.x
+
+2.0.0 renames the Flex type from `post` to `meta-feed-posts`, so it can no longer clash with a
+site's own `post` type. Stored posts stay where they are (`user/data/meta-feed/posts`), nothing
+has to be migrated. Check two things:
+
+1. Users with the old `admin.post` permission need `admin.meta-feed-posts` instead.
+2. Theme overrides in `templates/flex/post/` move to `templates/flex/meta-feed-posts/` and use
+   `collection` / `object` instead of `posts` / `post`.
+
+Templates that only use `meta_feed_posts()` or `meta_feed_profile()` need no changes.
 
 ## Scheduling
 
@@ -380,7 +393,7 @@ the `api.system.read` permission and Admin Next (Admin2).
 
 A **Fetch Social Posts** button is available in the admin toolbar. It asks for confirmation, then
 fetches immediately and reports how many new posts were imported. The button requires the
-`admin.post.create` permission, or super admin.
+`admin.meta-feed-posts.create` permission, or super admin.
 
 From the command line:
 

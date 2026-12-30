@@ -33,9 +33,9 @@ class PostFetcher
         $added  = 0;
         $errors = [];
 
-        $directory = $this->grav['flex']->getDirectory('post');
+        $directory = $this->grav['flex']->getDirectory(\Grav\Plugin\MetaFeedPlugin::FLEX_TYPE);
         if (!$directory) {
-            $message = 'Flex directory "post" not found.';
+            $message = 'Flex directory "' . \Grav\Plugin\MetaFeedPlugin::FLEX_TYPE . '" not found.';
             $this->grav['log']->error('MetaFeed: ' . $message);
             (new ActivityLog($this->grav))->record('fetch', false, $message);
             (new ErrorNotifier($this->grav))->notify('fetch', [$message]);
@@ -181,10 +181,13 @@ class PostFetcher
                 CURLOPT_FOLLOWLOCATION => true,
             ]);
             $content     = curl_exec($ch);
+            $status      = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
             $contentType = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
             curl_close($ch);
 
-            if (!$content) {
+            if (!$content || $status !== 200
+                || !(str_starts_with($contentType, 'image/') || str_starts_with($contentType, 'video/'))) {
+                $this->grav['log']->warning(sprintf('MetaFeed: Media download skipped (HTTP %d, %s).', $status, $contentType ?: 'no content type'));
                 return '';
             }
 

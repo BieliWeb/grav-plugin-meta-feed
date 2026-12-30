@@ -1,0 +1,6 @@
+{# Default collection layout. Override in your theme at templates/flex/meta-feed-posts/collection/default.html.twig #}
+<div class="meta-feed">
+    {% for object in collection %}
+        {% include 'flex/meta-feed-posts/object/default.html.twig' with { object: object } %}
+    {% endfor %}
+</div>

@@ -9,6 +9,8 @@ use Twig\TwigFunction;
 
 class MetaFeedPlugin extends Plugin
 {
+    public const FLEX_TYPE = 'meta-feed-posts';
+
     public $features = [
         'blueprints' => 0,
     ];
@@ -46,7 +48,7 @@ class MetaFeedPlugin extends Plugin
 
     public function onRegisterFlex($event): void
     {
-        $event->flex->addDirectoryType('post', 'blueprints://flex-objects/post.yaml');
+        $event->flex->addDirectoryType(self::FLEX_TYPE, 'blueprints://flex-objects/meta-feed-posts.yaml');
     }
 
     public function onTwigInitialized(): void
@@ -104,7 +106,7 @@ class MetaFeedPlugin extends Plugin
             'action'    => 'fetch',
             'confirm'   => 'Fetch new posts from Instagram and Facebook now?',
             'showLabel' => true,
-            'authorize' => ['admin.super', 'admin.post.create'],
+            'authorize' => ['admin.super', 'admin.' . self::FLEX_TYPE . '.create'],
         ];
 
         $event['items'] = $items;
@@ -188,7 +190,7 @@ class MetaFeedPlugin extends Plugin
             return [];
         }
 
-        $directory = $flex->getDirectory('post');
+        $directory = $flex->getDirectory(self::FLEX_TYPE);
         if (!$directory) {
             return [];
         }

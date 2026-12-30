@@ -1,0 +1,12 @@
+{# Default post layout. Override in your theme at templates/flex/meta-feed-posts/object/default.html.twig #}
+<article class="meta-feed__post">
+    <a href="{{ object.link }}" target="_blank" rel="noopener noreferrer">
+        {% if object.imageUrl %}
+            <img src="{{ object.imageUrl }}" alt="" loading="lazy">
+        {% endif %}
+        {% if object.message %}
+            <p>{{ object.message|nl2br }}</p>
+        {% endif %}
+        <time datetime="{{ object.published_at }}">{{ object.published_at|date('d.m.Y') }}</time>
+    </a>
+</article>

@@ -5,17 +5,17 @@ type: flex-objects
 config:
     admin:
         router:
-            path: '/posts'
+            path: '/meta-feed-posts'
         menu:
             list:
-                route: '/posts'
+                route: '/meta-feed-posts'
                 title: Social Posts
                 icon: fa-share-alt
-                authorize: ['admin.super']
+                authorize: ['admin.super', 'admin.meta-feed-posts.list']
                 priority: 2
         template: default
         permissions:
-            admin.post:
+            admin.meta-feed-posts:
                 type: crudpl
                 label: Social Posts
         list:
@@ -49,7 +49,7 @@ config:
                 paths:
                     - 'flex/{TYPE}/object/{LAYOUT}{EXT}'
             defaults:
-                type: post
+                type: meta-feed-posts
                 layout: default
 
     data:
