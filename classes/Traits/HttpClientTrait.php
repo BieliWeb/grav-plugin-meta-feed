@@ -29,6 +29,7 @@ trait HttpClientTrait
 
             $response = curl_exec($ch);
             $error    = curl_error($ch);
+            $status   = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
             curl_close($ch);
 
             if (!$error) {
@@ -48,6 +49,10 @@ trait HttpClientTrait
             throw new \RuntimeException($data['error']['message'] ?? 'Unknown Meta API error');
         }
 
-        return (array)$data;
+        if ($status !== 200 || !is_array($data)) {
+            throw new \RuntimeException(sprintf('Unexpected response from Meta API (HTTP %d).', $status));
+        }
+
+        return $data;
     }
 }

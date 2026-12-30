@@ -123,6 +123,10 @@ class TokenManager
 
         $response = $this->httpGet($url);
 
+        if (empty($response['access_token']) || !is_string($response['access_token'])) {
+            throw new \RuntimeException('Meta returned no access token, the stored token was kept.');
+        }
+
         return [
             'token'   => $response['access_token'],
             'expires' => $this->expiryFromResponse($response),
